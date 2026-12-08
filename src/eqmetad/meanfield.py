@@ -84,7 +84,6 @@ def run_chunk(
     log_rho = np.empty_like(x)
     rho = np.empty_like(x)
     cell_mass = np.empty_like(x)
-    bias_interval = np.empty_like(x)
     A = np.zeros_like(x)
 
     save_idx = 0
@@ -97,36 +96,22 @@ def run_chunk(
 
     # save zero step to disk
     if start_step == 0:
-        if method == 2 or method==3:
-            logZw = cell_mass_from_bias_interval(
-                 bias_centered, F, s_clamped, x, log_rho, rho, cell_mass, beta, dx, alpha
-            )
-            history_mass_pw[save_idx] = cell_mass
-            logZb = cell_mass_from_bias_interval(
-                 bias_centered, F, s_clamped, x, log_rho, rho, cell_mass, beta, dx, beta
-            )
-            history_mass_pb[save_idx] = cell_mass 
-            for i in range(len(s_clamped)):
-                bias_interval[i] = interp(s_clamped[i], x[0], dx, bias_centered)
-            history_bias_pb[save_idx] = bias_interval
-        else:
-            logZw = cell_mass_from_bias(
-                bias_centered, F, log_rho, rho, cell_mass, beta, dx, alpha
-            )
-            history_mass_pw[save_idx] = cell_mass
-            logZb = cell_mass_from_bias(
-                bias_centered, F, log_rho, rho, cell_mass, beta, dx, beta
-            )
-            history_mass_pb[save_idx] = cell_mass
-            history_bias_pb[save_idx] = bias_centered
-            
+        logZb = cell_mass_from_bias(
+            bias_centered, F, log_rho, rho, cell_mass, beta, dx, beta
+        )
+        history_mass_pb[save_idx] = cell_mass
+        history_bias_pb[save_idx] = bias_centered 
+        logZw = cell_mass_from_bias(
+            bias_centered, F, log_rho, rho, cell_mass, beta, dx, alpha
+        )
+        history_mass_pw[save_idx] = cell_mass       
         history_height[save_idx] = np.nan
         history_steps[save_idx] = 0
         history_tau[save_idx] = tau
         history_theta[save_idx] = theta
 
         np.dot(K, cell_mass, out=A)
-        history_A[save_idx] = A
+        history_A[save_idx] = A*(1/time_coeff)
         save_idx += 1        
         
 
@@ -140,24 +125,13 @@ def run_chunk(
                         or current_step == total_steps
                       )
         #1. calculate current distribution
-        if method == 2 or method == 3:
-
-            logZb = cell_mass_from_bias_interval(
-                bias_centered, F, s_clamped, x, log_rho, rho, cell_mass, beta, dx, beta
-            )
-            if m_mode == 1:
-                logZw = cell_mass_from_bias_interval(
-                    bias_centered, F, s_clamped, x, log_rho, rho, cell_mass, beta, dx, alpha
-                )
-        else:
-
+        if m_mode == 1:
             logZb = cell_mass_from_bias(
                 bias_centered, F, log_rho, rho, cell_mass, beta, dx, beta
             )
-            if m_mode == 1:
-                logZw = cell_mass_from_bias(
-                    bias_centered, F, log_rho, rho, cell_mass, beta, dx, alpha
-                )
+        logZw = cell_mass_from_bias(
+                bias_centered, F, log_rho, rho, cell_mass, beta, dx, alpha
+        )
 
         #2. Calculate height factor and times
         if m_mode == 1:
@@ -192,37 +166,21 @@ def run_chunk(
 
         # 4. save to disk
         if should_save:
-            if method == 2 or method==3:
-                logZw = cell_mass_from_bias_interval(
-                     bias_centered, F, s_clamped, x, log_rho, rho, cell_mass, beta, dx, alpha
-                )
-                history_mass_pw[save_idx] = cell_mass
-                logZb = cell_mass_from_bias_interval(
-                     bias_centered, F, s_clamped, x, log_rho, rho, cell_mass, beta, dx, beta
-                )
-                history_mass_pb[save_idx] = cell_mass
-                np.dot(K, cell_mass, out=A)
-                for i in range(len(s_clamped)):
-                    bias_interval[i] = interp(s_clamped[i], x[0], dx, bias_centered)
-                history_bias_pb[save_idx] = bias_interval
-            else:
-                logZw = cell_mass_from_bias(
-                    bias_centered, F, log_rho, rho, cell_mass, beta, dx, alpha
-                )
-                history_mass_pw[save_idx] = cell_mass
-                logZb = cell_mass_from_bias(
-                    bias_centered, F, log_rho, rho, cell_mass, beta, dx, beta
-                )
-                history_mass_pb[save_idx] = cell_mass
-                np.dot(K, cell_mass, out=A)
-                history_bias_pb[save_idx] = bias_centered
-            
-
+            logZb = cell_mass_from_bias(
+                bias_centered, F, log_rho, rho, cell_mass, beta, dx, beta
+            )
+            history_mass_pb[save_idx] = cell_mass
+            logZw = cell_mass_from_bias(
+                bias_centered, F, log_rho, rho, cell_mass, beta, dx, alpha
+             )
+            history_mass_pw[save_idx] = cell_mass            
+            np.dot(K, cell_mass, out=A)
+            history_bias_pb[save_idx] = bias_centered
             history_height[save_idx] = height_factor
             history_steps[save_idx] = current_step
             history_tau[save_idx] = tau
             history_theta[save_idx] = theta
-            history_A[save_idx] = A
+            history_A[save_idx] = A*(1/time_coeff)
             save_idx += 1 
 
 
