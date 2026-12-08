@@ -9,14 +9,9 @@ from eqmetad.potentials import constant
 from eqmetad.utils import make_nested_grid, make_grid, import_custom_potential, periodic_kernel_parameters
 from eqmetad.fast_utils import (
     cell_mass_from_bias,
-    cell_mass_from_bias_interval,
-    hill_height,
     gaussian,
     gaussian_periodic,
-    sample_density,
     gaussian_integral_on_interval,
-    interp_periodic,
-    interp,
     mcgovern_inverse_mean,
     gaussian_mcgovern_interval,
     grid_mean_on_interval,
@@ -51,8 +46,8 @@ def run_chunk(
     stride,
     left,
     right,
-    n_images, 
-    peak_norm, 
+    n_images,
+    peak_norm,
     integral_norm,
     K,
     H
@@ -61,7 +56,7 @@ def run_chunk(
     bias_level = bias_level_init
     tau = tau_init
     theta = theta_init
-    
+
     if k_mode == 0:  # unit_peak
         time_coeff = 1.0
     elif method == 0:  # periodic, unit_integral
@@ -70,7 +65,7 @@ def run_chunk(
         time_coeff = 1.0
     else:  # bounds / interval, unit_integral
         time_coeff = 1.0 / (np.sqrt(2.0 * np.pi) * sigma)
-    
+
     max_saves = chunk_size // stride + 2
     history_bias_pb = np.empty((max_saves, len(x)), dtype=np.float64)
     history_mass_pb = np.empty((max_saves, len(x)), dtype=np.float64)
@@ -88,10 +83,7 @@ def run_chunk(
 
     save_idx = 0
     r_length = 1.0 / (right - left)
-    
-    s_clamped = x
-    if method == 2 or method == 3:
-        s_clamped = np.clip(x, left, right)
+
 
 
     # save zero step to disk
@@ -100,11 +92,11 @@ def run_chunk(
             bias_centered, F, log_rho, rho, cell_mass, beta, dx, beta
         )
         history_mass_pb[save_idx] = cell_mass
-        history_bias_pb[save_idx] = bias_centered 
+        history_bias_pb[save_idx] = bias_centered
         logZw = cell_mass_from_bias(
             bias_centered, F, log_rho, rho, cell_mass, beta, dx, alpha
         )
-        history_mass_pw[save_idx] = cell_mass       
+        history_mass_pw[save_idx] = cell_mass
         history_height[save_idx] = np.nan
         history_steps[save_idx] = 0
         history_tau[save_idx] = tau
@@ -112,8 +104,8 @@ def run_chunk(
 
         np.dot(K, cell_mass, out=A)
         history_A[save_idx] = A*(1/time_coeff)
-        save_idx += 1        
-        
+        save_idx += 1
+
 
     #####################
     # Main loop
@@ -162,7 +154,7 @@ def run_chunk(
             bias_centered -= removed_mean
             if m_mode == 1:
                 bias_level += removed_mean
-                
+
 
         # 4. save to disk
         if should_save:
@@ -173,7 +165,7 @@ def run_chunk(
             logZw = cell_mass_from_bias(
                 bias_centered, F, log_rho, rho, cell_mass, beta, dx, alpha
              )
-            history_mass_pw[save_idx] = cell_mass            
+            history_mass_pw[save_idx] = cell_mass
             np.dot(K, cell_mass, out=A)
             history_bias_pb[save_idx] = bias_centered
             history_height[save_idx] = height_factor
@@ -181,7 +173,7 @@ def run_chunk(
             history_tau[save_idx] = tau
             history_theta[save_idx] = theta
             history_A[save_idx] = A*(1/time_coeff)
-            save_idx += 1 
+            save_idx += 1
 
 
     return (
@@ -313,10 +305,10 @@ def run_simulation_to_disk(
                 d_theta[write_idx:next_idx] = h_theta
                 d_A[write_idx:next_idx] = h_A
                 d_heights[write_idx:next_idx] = h_heights
-                d_bias_pb[write_idx:next_idx, :] = h_bias_pb              
+                d_bias_pb[write_idx:next_idx, :] = h_bias_pb
                 d_mass_pb[write_idx:next_idx, :] = h_mass_pb
                 d_mass_pw[write_idx:next_idx, :] = h_mass_pw
-                
+
                 write_idx = next_idx
 
             print(f"Progress: {start_step + chunk_size_valid} / {total_steps} steps executed.")
@@ -391,4 +383,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
