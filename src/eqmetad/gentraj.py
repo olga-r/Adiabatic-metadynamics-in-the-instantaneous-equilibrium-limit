@@ -204,9 +204,8 @@ def run_chunk(
             bias_centered += height_factor * (hill - hill_mean)
 
             if method == 3:
-                bias_centered_interval = bias_centered[(x > left) & (x < right)]
-                removed_mean = (r_length * dx * np.sum(bias_centered_interval))
-                bias_centered -= removed_mean    
+                removed_mean = grid_mean_on_interval(bias_centered, x, dx, left, right)
+                bias_centered -= removed_mean
                 if m_mode == 1:
                     bias_level += removed_mean
                 
