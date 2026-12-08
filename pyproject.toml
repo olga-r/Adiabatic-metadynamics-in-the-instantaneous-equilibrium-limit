@@ -16,6 +16,7 @@ dependencies = [
 
 [project.scripts]
 metad_gentraj = "eqmetad.gentraj:main"
+metad_meanfield = "eqmetad.meanfield:main"
 metad_readhills = "eqmetad.readhills:main"
 metad_target_distr = "eqmetad.analyze_target_distribution:main"
 metad_config = "eqmetad.config_manager:create_default_settings"
