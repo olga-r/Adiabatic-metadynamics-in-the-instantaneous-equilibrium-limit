@@ -75,7 +75,7 @@ def run_chunk(
     history_bias_pb = np.empty((max_saves, len(x)), dtype=np.float64)
     history_mass_pb = np.empty((max_saves, len(x)), dtype=np.float64)
     history_mass_pw = np.empty((max_saves, len(x)), dtype=np.float64)
-    history_height = np.empty(max_saves, dtype=np.int64)
+    history_height = np.empty(max_saves, dtype=np.float64)
     history_steps = np.empty(max_saves, dtype=np.int64)
     history_tau = np.empty(max_saves, dtype=np.float64)
     history_theta = np.empty(max_saves, dtype=np.float64)
@@ -179,10 +179,8 @@ def run_chunk(
         np.dot(K, cell_mass, out=A)
         bias_centered += height_factor * A
 
-        s_H = 0.0
-        for i in range(len(x)):
-            s_H += H[i] * cell_mass[i]
-        bias_level += height_factor * s_H
+        mean_A = np.dot(H, cell_mass)
+        bias_level += height_factor * mean_A
 
 
         if method == 3:
