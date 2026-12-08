@@ -48,17 +48,14 @@ def gaussian_periodic(x, center, gauss_val, sigma, left, right, n_images, norm):
     inv_two_sigma_sq = -0.5 / (sigma * sigma)
     L = right - left
     n = len(x)
-
-    k_values = np.arange(-n_images, n_images + 1)
-    k_L = k_values * L
     
     for i in range(n):
         di = x[i] - center
         di -= L * np.floor(di / L + 0.5)
         
         accum = 0.0
-        for j in range(len(k_L)):
-            val = di + k_L[j]
+        for k in range(-n_images, n_images + 1)
+            val = di + k * L
             accum += np.exp(val * val * inv_two_sigma_sq)
             
         gauss_val[i] = accum * norm
