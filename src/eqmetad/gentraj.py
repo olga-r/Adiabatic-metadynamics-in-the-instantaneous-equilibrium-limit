@@ -88,7 +88,6 @@ def run_chunk(
 
     save_idx = 0
     r_length = 1.0 / (right - left)
-    ab = alpha/beta
     
     hill_mean = 0.0
     s_clamped = x
@@ -412,4 +411,6 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
 
