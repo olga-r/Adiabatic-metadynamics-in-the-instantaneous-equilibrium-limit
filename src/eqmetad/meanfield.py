@@ -256,7 +256,7 @@ def run_simulation_to_disk(
             compression="gzip", chunks=(min(100, total_saves), n_grid)
         )
         d_A = f.create_dataset(
-            "A", (total_saves, n_grid), dtype="f8",
+            "A_theta", (total_saves, n_grid), dtype="f8",
             compression="gzip", chunks=(min(100, total_saves), n_grid)
         )
 
