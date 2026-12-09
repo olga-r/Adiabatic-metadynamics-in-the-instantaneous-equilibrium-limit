@@ -138,8 +138,9 @@ def main() -> None:
     np.save("bias_U", bias_pb*alpha)
     np.savetxt("grid_centers.txt", grid_centers)
     if cfg.approach == "stochastic":
-        hills_centers = f['centers'][:]
-        np.savetxt('centers.txt', hills_centers)  
+        np.savetxt('centers.txt', f['centers'][:]) 
+    elif cfg.approach == "meanfield":
+        np.save("A_theta", f['A_theta'][:]) 
 
 
 
