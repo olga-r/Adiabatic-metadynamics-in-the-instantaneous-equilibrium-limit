@@ -10,6 +10,7 @@ config_file = (current_dir / "job_config.json").resolve()
 custom_potential_file =  (current_dir / "custom_potential.py").resolve()
 
 DEFAULT_CONFIG: Dict[str, Any] = {
+    "approach": "meanfield", #"stochastic" 
     "method": "bounds", #"interval", "periodic", "mcgovern_interval"
     "metad_mode": "wt", #"standard"
     "periodic_tol": 1e-14,
