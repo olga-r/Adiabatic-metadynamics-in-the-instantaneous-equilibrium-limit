@@ -70,11 +70,11 @@ def main() -> None:
     full_path = (current_dir / cfg.base_dir / cfg.filename).resolve()
 
     f = h5py.File(full_path, 'r')
-    ( bias_pb, hills_centers, tau, theta,
+    ( bias_pb, tau, theta,
         heights, steps, grid_edges, grid_centers
-    )  = (  f['bias_pb'][:],   f['centers'][:],
-           f['tau'][:],  f['theta'][:], f['heights'][:], f['steps'][:],
-           f['grid_edges'][:], f['grid_x'][:])
+    )  = (  f['bias_pb'][:],  f['tau'][:], 
+            f['theta'][:], f['heights'][:], f['steps'][:],
+            f['grid_edges'][:], f['grid_x'][:])
     dx = grid_edges[1]-grid_edges[0]
     
     if cfg.potential != "none":
@@ -132,12 +132,14 @@ def main() -> None:
     
     np.savetxt('heights.txt', np.column_stack((heights, heights*ab)),  
                header = 'heights (pb)    scaled_heights (pw)'
-              )
-    np.savetxt('centers.txt', hills_centers)   
+              )     
     np.save("bias_V_pw", bias_pb*ab)
     np.save("bias_V_pb", bias_pb)
     np.save("bias_U", bias_pb*alpha)
     np.savetxt("grid_centers.txt", grid_centers)
+    if cfg.approach == "stochastic":
+        hills_centers = f['centers'][:]
+        np.savetxt('centers.txt', hills_centers)  
 
 
 
